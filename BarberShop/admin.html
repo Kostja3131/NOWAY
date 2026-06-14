@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель администратора - BarberShop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-900: #0b0b0b;       /* Задний фон страницы */
+            --bg-800: #0f0f10;       /* Карточки разделов */
+            --bg-700: #131313;       /* Второстепенные элементы */
+            --muted: #a8a8a8;        /* Приглушенный текст */
+            --text: #e9e9e9;         /* Основной текст */
+            --accent: #7a3bd3;       /* Фиолетовый акцент */
+            --accent-hover: #945bf0; /* Фиолетовый при наведении */
+            --danger: #ff4d4d;
+            --danger-hover: #cc0000;
+            --glass: rgba(255, 255, 255, 0.03);
+            --shadow-1: 0 8px 30px rgba(0, 0, 0, 0.6);
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --trans: 0.28s cubic-bezier(.2, .9, .2, 1);
+        }
+
+        body {
+            background-color: var(--bg-900);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 30px 20px;
+        }
+
+        .admin-container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass);
+        }
+
+        h1, h2, h3 { 
+            color: var(--text); 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px; 
+            margin-top: 0;
+        }
+
+        h1 { font-size: 1.8rem; font-weight: 700; }
+        h2 { font-size: 1.4rem; color: var(--accent); margin-top: 50px; margin-bottom: 20px; }
+        h3 { font-size: 1.1rem; color: var(--muted); border-bottom: 1px solid var(--glass); padding-bottom: 10px; margin-bottom: 15px; }
+
+        /* Контейнеры и карточки (Glassmorphism / Карточки) */
+        .table-container {
+            background: var(--bg-800);
+            border: 1px solid var(--glass);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-1);
+            margin-bottom: 25px;
+            padding: 20px;
+            transition: var(--trans);
+        }
+
+        .table-container:hover {
+            border-color: rgba(122, 59, 211, 0.2);
+        }
+
+        /* Стильные таблицы */
+        .admin-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+        }
+        
+        .admin-table th, .admin-table td { 
+            padding: 14px 16px; 
+            text-align: left; 
+            border-bottom: 1px solid var(--glass); 
+        }
+        
+        .admin-table th { 
+            background: var(--bg-700); 
+            color: var(--muted); 
+            font-size: 0.85em; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .admin-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .admin-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.01);
+            color: #fff;
+        }
+
+        /* Кнопки */
+        .btn { 
+            padding: 10px 20px; 
+            border: none; 
+            border-radius: var(--radius-sm); 
+            cursor: pointer; 
+            font-weight: 600; 
+            text-decoration: none; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            transition: var(--trans); 
+            font-size: 0.9rem;
+        }
+        
+        .btn-link {
+            color: var(--accent); 
+            border: 1px solid var(--accent);
+            background: transparent;
+        }
+
+        .btn-link:hover {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 0 15px rgba(122, 59, 211, 0.4);
+        }
+
+        .btn-add { 
+            background: var(--accent); 
+            color: white; 
+        }
+        
+        .btn-add:hover { 
+            background: var(--accent-hover); 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(122, 59, 211, 0.3);
+        }
+        
+        .btn-delete { 
+            background: transparent; 
+            color: var(--muted); 
+            border: 1px solid var(--glass);
+            padding: 6px 12px;
+        }
+        
+        .btn-delete:hover { 
+            background: var(--danger); 
+            color: white; 
+            border-color: var(--danger);
+        }
+
+        /* Форма добавления нового товара */
+        .add-form { 
+            background: var(--bg-800); 
+            padding: 25px; 
+            border-radius: var(--radius-md); 
+            border: 1px solid var(--glass); 
+            margin-bottom: 25px; 
+            display: none; 
+            box-shadow: var(--shadow-1);
+            animation: fadeIn 0.4s var(--trans);
+        }
+
+        .add-form-grid {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .add-form input {
+            background: var(--bg-700);
+            border: 1px solid var(--glass);
+            color: white;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            flex: 1;
+            min-width: 150px;
+            transition: var(--trans);
+        }
+
+        .add-form input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--bg-900);
+        }
+
+        /* Блок аналитики */
+        .analytics-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 25px; 
+            margin-top: 30px; 
+        }
+
+        /* Терминал логов */
+        .log-box { 
+            background: #050506; 
+            padding: 20px; 
+            border-radius: var(--radius-md); 
+            font-family: 'Courier New', monospace; 
+            font-size: 13px; 
+            height: 250px; 
+            overflow-y: auto; 
+            border: 1px solid var(--glass); 
+            color: #a575f2; /* Сиреневый оттенок под тему */
+        }
+        
+        .log-entry { 
+            border-bottom: 1px solid rgba(255,255,255,0.02); 
+            padding: 8px 0; 
+            line-height: 1.4;
+        }
+        
+        .log-time { 
+            color: var(--muted); 
+            margin-right: 10px; 
+        }
+
+        /* Карточки показателей */
+        .finance-card p {
+            font-size: 1.1rem;
+            margin: 12px 0;
+            color: var(--muted);
+        }
+
+        .finance-card strong {
+            color: var(--text);
+            font-size: 1.3rem;
+        }
+
+        /* Анимация появления */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+            .add-form-grid { flex-direction: column; }
+        }
+
+        /* Стили для печати отчета */
+        @media print {
+            .btn, form, .add-form, .btn-delete, header { display: none !important; }
+            body { background: white; color: black; padding: 0; }
+            .table-container { box-shadow: none; border: 1px solid #ccc; background: transparent; }
+            h1, h2, h3 { color: black; border-bottom: 2px solid black; }
+            .admin-table th { background: #eee; color: black; }
+            .admin-table td { border-bottom: 1px solid #ccc; color: black; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    <header>
+        <h1>Панель управления</h1>
+        <a href="/" class="btn btn-link">Перейти на сайт <i class="fas fa-external-link-alt"></i></a>
+    </header>
+
+    <h2><i class="fas fa-boxes"></i> Управление складом</h2>
+    <button class="btn btn-add" onclick="toggleForm()" style="margin-bottom: 20px;">
+        <i class="fas fa-plus"></i> Добавить новый товар
+    </button>
+    
+    <div id="add-inventory-form" class="add-form">
+        <form action="/admin/add-inventory" method="POST" class="add-form-grid">
+            <input type="text" name="item_name" placeholder="Название товара" required>
+            <input type="number" name="quantity" placeholder="Количество (шт.)" required>
+            <input type="number" name="price" placeholder="Цена за единицу (р.)" required>
+            <button type="submit" class="btn btn-add">Сохранить</button>
+        </form>
+    </div>
+
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Количество</th>
+                    <th>Цена за ед.</th>
+                    <th style="width: 80px; text-align: center;">Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inventory %}
+                <tr>
+                    <td style="font-weight: 500;">{{ item.item_name }}</td>
+                    <td>{{ item.quantity }} шт.</td>
+                    <td>{{ item.price }} р.</td>
+                    <td style="text-align: center;">
+                        <form action="/admin/delete-inventory/{{ item.id }}" method="POST" style="margin:0;">
+                            <button type="submit" class="btn btn-delete" onclick="return confirm('Удалить товар со склада?')">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h2><i class="fas fa-calendar-alt"></i> Журнал текущих записей</h2>
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Дата и время</th>
+                    <th>Клиент</th>
+                    <th>Мастер</th>
+                    <th>Выбранная услуга</th>
+                    <th>Комментарий</th> <th style="width: 100px; text-align: center;">Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in appointments %}
+                <tr>
+                    <td style="color: var(--accent); font-weight: 500;">{{ app.app_date }}</td>
+                    <td>{{ app.client_name }} <span style="display:block; font-size:0.8em; color:var(--muted)">{{ app.client_phone }}</span></td>
+                    <td>{{ app.barber_name }}</td>
+                    <td>{{ app.service_name }} <span style="display:block; font-size:0.8em; color:var(--muted)">{{ app.price }} р.</span></td>
+                    
+                    <td style="max-width: 220px; word-wrap: break-word; font-size: 0.9em;">
+                        {% if app.comment %}
+                            <span style="font-style: italic; color: #d1d1d1; line-height: 1.3;">"{{ app.comment }}"</span>
+                        {% else %}
+                            <span style="color: #444;">—</span>
+                        {% endif %}
+                    </td>
+
+                    <td style="text-align: center;">
+                        <form action="/admin/delete-appointment/{{ app.id }}" method="POST" style="margin:0;">
+                            <button type="submit" class="btn btn-delete" onclick="return confirm('Отменить данную запись?')">Отменить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="analytics-grid">
+        <div>
+            <h3><i class="fas fa-file-invoice-dollar"></i> Выручка по мастерам</h3>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>Мастер</th><th style="text-align: right;">Сумма доходов</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for rev in revenues %}
+                        <tr>
+                            <td>{{ rev.barber_name }}</td>
+                            <td style="text-align: right; color: var(--accent); font-weight: bold;">{{ rev.revenue or 0 }} р.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <h3><i class="fas fa-fingerprint"></i> Системный журнал событий</h3>
+            <div class="log-box">
+                {% for log in logs %}
+                <div class="log-entry">
+                    <span class="log-time">[{{ log.log_date }}]</span>
+                    {{ log.message }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <h2><i class="fas fa-chart-line"></i> Расширенная аналитика</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 40px;">
+        
+        <div class="table-container finance-card">
+            <h3><i class="fas fa-cash-register"></i> Финансовые итоги</h3>
+            <p>Общая сумма: <strong style="color: var(--accent);">{{ total_finance.total or 0 }} р.</strong></p>
+            <p>Средний чек: <strong>{{ avg_check.avg_price | round(2) if avg_check.avg_price else 0 }} р.</strong></p>
+        </div>
+
+        <div class="table-container">
+            <h3><i class="fas fa-cut"></i> Популярные услуги</h3>
+            <table class="admin-table">
+                <tbody>
+                    {% for s in pop_services %}
+                    <tr>
+                        <td>{{ s.service_name }}</td>
+                        <td style="text-align: right; color: var(--muted);">{{ s.count }} раз(а)</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <h3><i class="fas fa-exclamation-triangle"></i> Контроль критических запасов</h3>
+            {% if alerts %}
+                {% for a in alerts %}
+                <div style="color: var(--danger); padding: 10px 0; border-bottom: 1px solid var(--glass); display: flex; justify-content: space-between;">
+                    <span><i class="fas fa-exclamation-circle"></i> {{ a.item_name }}</span>
+                    <strong>Остаток: {{ a.quantity }} шт.</strong>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="color: #00ff00; padding: 10px 0;"><i class="fas fa-check-circle"></i> Все складские запасы в пределах нормы.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="text-align: center; margin: 40px 0 60px 0;">
+        <button onclick="window.print()" class="btn btn-add" style="padding: 16px 35px; font-size: 1rem; border-radius: var(--radius-md);">
+            <i class="fas fa-file-pdf"></i> Сформировать отчет (PDF)
+        </button>
+    </div>
+</div>
+
+<script>
+    function toggleForm() {
+        var x = document.getElementById("add-inventory-form");
+        if (x.style.display === "none" || x.style.display === "") {
+            x.style.display = "block";
+        } else {
+            x.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
